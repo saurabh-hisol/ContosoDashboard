@@ -15,6 +15,70 @@ function Get-RepoRoot {
     return (Resolve-Path (Join-Path $PSScriptRoot "../../..")).Path
 }
 
+function Resolve-Template {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$TemplateName,
+        [Parameter(Mandatory = $true)]
+        [string]$RepoRoot
+    )
+
+    if ($TemplateName -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]*$') {
+        throw "Invalid template name '$TemplateName'."
+    }
+
+    $templateRoot = Join-Path $RepoRoot '.specify/templates'
+    $candidates = @(
+        (Join-Path $templateRoot "overrides/$TemplateName.md"),
+        (Join-Path $templateRoot "$TemplateName.md")
+    )
+
+    foreach ($candidate in $candidates) {
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+            return (Resolve-Path -LiteralPath $candidate).Path
+        }
+    }
+
+    return $null
+}
+
+function Resolve-TemplateContent {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$TemplateName,
+        [Parameter(Mandatory = $true)]
+        [string]$RepoRoot
+    )
+
+    $templatePath = Resolve-Template -TemplateName $TemplateName -RepoRoot $RepoRoot
+    if ($null -eq $templatePath) {
+        return $null
+    }
+
+    return [System.IO.File]::ReadAllText($templatePath)
+}
+
+function ConvertTo-AsciiJson {
+    param(
+        [Parameter(Mandatory = $true, ValueFromPipeline = $true)]
+        [object]$InputObject
+    )
+
+    process {
+        $json = ConvertTo-Json -InputObject $InputObject -Depth 100 -Compress
+        $builder = New-Object System.Text.StringBuilder
+        foreach ($character in $json.ToCharArray()) {
+            if ([int]$character -gt 127) {
+                [void]$builder.AppendFormat('\u{0:X4}', [int]$character)
+            } else {
+                [void]$builder.Append($character)
+            }
+        }
+
+        Write-Output $builder.ToString()
+    }
+}
+
 function Get-CurrentBranch {
     # First check if SPECIFY_FEATURE environment variable is set
     if ($env:SPECIFY_FEATURE) {
