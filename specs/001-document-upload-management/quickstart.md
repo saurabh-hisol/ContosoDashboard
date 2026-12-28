@@ -6,6 +6,21 @@ entity rules are in [data-model.md](data-model.md).
 
 ## Prerequisites
 
+### Offline scanner setup
+
+- Install a ClamAV-compatible `clamscan` executable and initialize a current
+  signature database locally.
+- Configure `Documents:Scanner:ExecutablePath` to the absolute executable path
+  and `Documents:Scanner:TimeoutSeconds` to a bounded timeout. Leaving the
+  executable unset, using a missing executable, timing out, or receiving an
+  indeterminate exit code fails closed and rejects the document.
+- The private local storage root defaults to `DocumentStorage` under the
+  application base directory. Set `Documents:StorageRoot` to a writable
+  directory outside `ContosoDashboard/wwwroot`, for example
+  `C:\TrainingProjects\ContosoDashboard\var\documents`. The `quarantine` and
+  `final` subdirectories are created automatically. Do not place document
+  bytes in `wwwroot`.
+
 - .NET 9 SDK.
 - SQL Server LocalDB configured as the existing app's default development
   database.
@@ -50,6 +65,16 @@ dotnet run --project .\ContosoDashboard\ContosoDashboard.csproj
 
 Use the local URL printed by ASP.NET Core, sign in with a seeded training
 account, and open the Documents page.
+
+### Recovering from an unresponsive Documents page
+
+An unhandled server-side component exception disconnects the Blazor circuit,
+so buttons and client-side navigation can stop responding. After updating and
+restarting the application, reload the browser to establish a new circuit.
+Document list failures now show a safe error with a Refresh retry rather than
+terminating the circuit. Check server logs for the underlying database error;
+verify LocalDB is available and the document schema upgrade ran at startup.
+Scan job operation/status values are stored as text to match the SQL schema.
 
 ## Validation scenarios
 

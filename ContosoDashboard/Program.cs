@@ -43,6 +43,10 @@ builder.Services.AddScoped<ITaskService, TaskService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<IDocumentService, DocumentService>();
+builder.Services.AddScoped<IDocumentStorageService, LocalDocumentStorageService>();
+builder.Services.AddScoped<ILocalMalwareScanner, ClamAvMalwareScanner>();
+builder.Services.AddHostedService<LocalDocumentScanWorker>();
 
 // Add HttpContextAccessor for accessing user claims
 builder.Services.AddHttpContextAccessor();
@@ -57,6 +61,16 @@ using (var scope = app.Services.CreateScope())
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
         context.Database.EnsureCreated(); // For development - use migrations in production
+        var schemaPath = Path.Combine(builder.Environment.ContentRootPath, "Data", "Schema", "001-document-management.sql");
+        if (File.Exists(schemaPath))
+        {
+            var sql = File.ReadAllText(schemaPath);
+            foreach (var statement in sql.Split(new[] { "\r\nGO\r\n", "\nGO\n" }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (!string.IsNullOrWhiteSpace(statement))
+                    context.Database.ExecuteSqlRaw(statement);
+            }
+        }
     }
     catch (Exception ex)
     {

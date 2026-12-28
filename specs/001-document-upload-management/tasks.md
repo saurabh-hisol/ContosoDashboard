@@ -7,11 +7,11 @@
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-- [ ] T001 Create `ContosoDashboard.Tests/ContosoDashboard.Tests.csproj` targeting .NET 9 with a project reference to `ContosoDashboard/ContosoDashboard.csproj`.
-- [ ] T002 [P] Add private document-storage and local-scanner settings to `ContosoDashboard/appsettings.json` and `ContosoDashboard/appsettings.Development.json`.
-- [ ] T003 [P] Verify/update `.gitignore` to exclude the configured private local upload directory and document runtime directory creation in `specs/001-document-upload-management/quickstart.md`.
-- [ ] T004 [P] Add the offline ClamAV-compatible executable prerequisites and fail-closed configuration notes to `specs/001-document-upload-management/quickstart.md`.
-- [ ] T005 [P] Add non-secret optional hosted-profile settings for Blob, Queue, and Azure Functions to `ContosoDashboard/appsettings.json`; keep Azure mode disabled by default and load credentials through managed identity or secure configuration.
+- [X] T001 Create `ContosoDashboard.Tests/ContosoDashboard.Tests.csproj` targeting .NET 9 with a project reference to `ContosoDashboard/ContosoDashboard.csproj`.
+- [X] T002 [P] Add private document-storage and local-scanner settings to `ContosoDashboard/appsettings.json` and `ContosoDashboard/appsettings.Development.json`.
+- [X] T003 [P] Verify/update `.gitignore` to exclude the configured private local upload directory and document runtime directory creation in `specs/001-document-upload-management/quickstart.md`.
+- [X] T004 [P] Add the offline ClamAV-compatible executable prerequisites and fail-closed configuration notes to `specs/001-document-upload-management/quickstart.md`.
+- [X] T005 [P] Add non-secret optional hosted-profile settings for Blob, Queue, and Azure Functions to `ContosoDashboard/appsettings.json`; keep Azure mode disabled by default and load credentials through managed identity or secure configuration.
 
 ---
 
@@ -21,21 +21,21 @@
 
 **CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T006 Define document availability, scan job, and activity state/action enums in `ContosoDashboard/Models/DocumentEnums.cs`, preserving `Document.Category` as a bounded text value per `data-model.md`.
-- [ ] T007 [P] Implement `ContosoDashboard/Models/Document.cs` for `Document.DocumentId`, `Document.Title`, `Document.Description`, text `Document.Category`, `Document.Tags`, `Document.OriginalFileName`, `Document.StorageKey`, `Document.ContentType`, `Document.FileExtension`, `Document.FileSizeBytes`, `Document.AvailabilityStatus`, `Document.UploaderUserId`, `Document.UploadedAtUtc`, `Document.ProjectId`, `Document.TaskId`, and `Document.UpdatedAtUtc` with the constraints defined in `data-model.md`.
-- [ ] T008 [P] Implement `ContosoDashboard/Models/DocumentTag.cs` for `DocumentTag.DocumentTagId`, `DocumentTag.DocumentId`, `DocumentTag.Value`, and `DocumentTag.NormalizedValue` with the bounded normalized-tag rules in `data-model.md`.
-- [ ] T009 [P] Implement `ContosoDashboard/Models/DocumentShare.cs` for `DocumentShare.DocumentShareId`, `DocumentShare.DocumentId`, `DocumentShare.GrantedByUserId`, `DocumentShare.RecipientUserId`, `DocumentShare.RecipientDepartment`, `DocumentShare.GrantedAtUtc`, and `DocumentShare.RevokedAtUtc` with the exactly-one-recipient and active-grant rules in `data-model.md`.
-- [ ] T010 [P] Implement `ContosoDashboard/Models/DocumentActivity.cs` for `DocumentActivity.DocumentActivityId`, `DocumentActivity.DocumentId`, `DocumentActivity.DocumentIdentifier`, `DocumentActivity.ActorUserId`, `DocumentActivity.Action`, `DocumentActivity.OccurredAtUtc`, and `DocumentActivity.Details` with the immutable audit rules in `data-model.md`.
-- [ ] T011 [P] Implement `ContosoDashboard/Models/DocumentScanJob.cs` for `DocumentScanJob.DocumentScanJobId`, `DocumentScanJob.DocumentId`, `DocumentScanJob.Operation`, `DocumentScanJob.Generation`, `DocumentScanJob.QuarantineKey`, `DocumentScanJob.Sha256`, `DocumentScanJob.Status`, `DocumentScanJob.RequestedAtUtc`, `DocumentScanJob.EnqueuedAtUtc`, `DocumentScanJob.AttemptCount`, `DocumentScanJob.CompletedAtUtc`, and `DocumentScanJob.FailureCode` with the outbox/idempotency rules in `data-model.md`.
-- [ ] T012 Add DbSets, relationships, delete behavior, and query indexes to `ContosoDashboard/Data/ApplicationDbContext.cs` for `Document`, `DocumentTag`, `DocumentShare`, `DocumentActivity`, and `DocumentScanJob`.
-- [ ] T013 Add the scoped idempotent SQL Server feature upgrade at `ContosoDashboard/Data/Schema/001-document-management.sql`, applied after existing `EnsureCreated()` initialization in `ContosoDashboard/Program.cs`.
-- [ ] T014 [P] Define `IDocumentStorageService` and `ILocalMalwareScanner` contracts in `ContosoDashboard/Services/IDocumentStorageService.cs` and `ContosoDashboard/Services/ILocalMalwareScanner.cs`.
-- [ ] T015 [P] Implement private local quarantine/final storage in `ContosoDashboard/Services/LocalDocumentStorageService.cs` using opaque generated keys and no `wwwroot` or user-derived paths.
-- [ ] T016 [P] Implement the ClamAV-compatible process adapter in `ContosoDashboard/Services/ClamAvMalwareScanner.cs` with shell-free execution, timeout, exit-code mapping, and fail-closed clean/infected/error outcomes.
-- [ ] T017 [P] Define the optional hosted dispatcher contract in `ContosoDashboard/Services/IDocumentScanJobDispatcher.cs` and implement `LocalDocumentScanWorker` to claim durable pending jobs directly in offline mode without a cloud queue.
-- [ ] T018 Add the offline hosted background worker, schema startup hook, storage, scanner, document, and notification service registrations to `ContosoDashboard/Program.cs` and `ContosoDashboard/appsettings.json`.
-- [ ] T019 [P] Implement shared document type, size, category, tag, task/project association, and safe rejection validation in `ContosoDashboard/Services/DocumentService.cs` and `ContosoDashboard/Services/IDocumentService.cs`.
-- [ ] T020 Add service-level current authorization helpers for owner, team lead, project manager, project member, active share, department share, and administrator scope in `ContosoDashboard/Services/DocumentService.cs`.
+- [X] T006 Define document availability, scan job, and activity state/action enums in `ContosoDashboard/Models/DocumentEnums.cs`, preserving `Document.Category` as a bounded text value per `data-model.md`.
+- [X] T007 [P] Implement `ContosoDashboard/Models/Document.cs` for `Document.DocumentId`, `Document.Title`, `Document.Description`, text `Document.Category`, `Document.Tags`, `Document.OriginalFileName`, `Document.StorageKey`, `Document.ContentType`, `Document.FileExtension`, `Document.FileSizeBytes`, `Document.AvailabilityStatus`, `Document.UploaderUserId`, `Document.UploadedAtUtc`, `Document.ProjectId`, `Document.TaskId`, and `Document.UpdatedAtUtc` with the constraints defined in `data-model.md`.
+- [X] T008 [P] Implement `ContosoDashboard/Models/DocumentTag.cs` for `DocumentTag.DocumentTagId`, `DocumentTag.DocumentId`, `DocumentTag.Value`, and `DocumentTag.NormalizedValue` with the bounded normalized-tag rules in `data-model.md`.
+- [X] T009 [P] Implement `ContosoDashboard/Models/DocumentShare.cs` for `DocumentShare.DocumentShareId`, `DocumentShare.DocumentId`, `DocumentShare.GrantedByUserId`, `DocumentShare.RecipientUserId`, `DocumentShare.RecipientDepartment`, `DocumentShare.GrantedAtUtc`, and `DocumentShare.RevokedAtUtc` with the exactly-one-recipient and active-grant rules in `data-model.md`.
+- [X] T010 [P] Implement `ContosoDashboard/Models/DocumentActivity.cs` for `DocumentActivity.DocumentActivityId`, `DocumentActivity.DocumentId`, `DocumentActivity.DocumentIdentifier`, `DocumentActivity.ActorUserId`, `DocumentActivity.Action`, `DocumentActivity.OccurredAtUtc`, and `DocumentActivity.Details` with the immutable audit rules in `data-model.md`.
+- [X] T011 [P] Implement `ContosoDashboard/Models/DocumentScanJob.cs` for `DocumentScanJob.DocumentScanJobId`, `DocumentScanJob.DocumentId`, `DocumentScanJob.Operation`, `DocumentScanJob.Generation`, `DocumentScanJob.QuarantineKey`, `DocumentScanJob.Sha256`, `DocumentScanJob.Status`, `DocumentScanJob.RequestedAtUtc`, `DocumentScanJob.EnqueuedAtUtc`, `DocumentScanJob.AttemptCount`, `DocumentScanJob.CompletedAtUtc`, and `DocumentScanJob.FailureCode` with the outbox/idempotency rules in `data-model.md`.
+- [X] T012 Add DbSets, relationships, delete behavior, and query indexes to `ContosoDashboard/Data/ApplicationDbContext.cs` for `Document`, `DocumentTag`, `DocumentShare`, `DocumentActivity`, and `DocumentScanJob`.
+- [X] T013 Add the scoped idempotent SQL Server feature upgrade at `ContosoDashboard/Data/Schema/001-document-management.sql`, applied after existing `EnsureCreated()` initialization in `ContosoDashboard/Program.cs`.
+- [X] T014 [P] Define `IDocumentStorageService` and `ILocalMalwareScanner` contracts in `ContosoDashboard/Services/IDocumentStorageService.cs` and `ContosoDashboard/Services/ILocalMalwareScanner.cs`.
+- [X] T015 [P] Implement private local quarantine/final storage in `ContosoDashboard/Services/LocalDocumentStorageService.cs` using opaque generated keys and no `wwwroot` or user-derived paths.
+- [X] T016 [P] Implement the ClamAV-compatible process adapter in `ContosoDashboard/Services/ClamAvMalwareScanner.cs` with shell-free execution, timeout, exit-code mapping, and fail-closed clean/infected/error outcomes.
+- [X] T017 [P] Define the optional hosted dispatcher contract in `ContosoDashboard/Services/IDocumentScanJobDispatcher.cs` and implement `LocalDocumentScanWorker` to claim durable pending jobs directly in offline mode without a cloud queue.
+- [X] T018 Add the offline hosted background worker, schema startup hook, storage, scanner, document, and notification service registrations to `ContosoDashboard/Program.cs` and `ContosoDashboard/appsettings.json`.
+- [X] T019 [P] Implement shared document type, size, category, tag, task/project association, and safe rejection validation in `ContosoDashboard/Services/DocumentService.cs` and `ContosoDashboard/Services/IDocumentService.cs`.
+- [X] T020 Add service-level current authorization helpers for owner, team lead, project manager, project member, active share, department share, and administrator scope in `ContosoDashboard/Services/DocumentService.cs`.
 
 **Checkpoint**: Foundation ready; all user story work is blocked until schema, storage, scanner, and authorization boundaries are complete.
 
@@ -49,19 +49,19 @@
 
 ### Tests for User Story 1
 
-- [ ] T021 [P] [US1] Add upload validation, boundary, and independent multi-file contract tests in `ContosoDashboard.Tests/Services/DocumentUploadTests.cs`.
-- [ ] T022 [P] [US1] Add clean, infected, unavailable, timed-out, and inconclusive scanner tests in `ContosoDashboard.Tests/Services/DocumentScanTests.cs`.
-- [ ] T023 [P] [US1] Add transactional pending-document/outbox and stale-generation tests in `ContosoDashboard.Tests/Services/DocumentScanLifecycleTests.cs`.
+- [X] T021 [P] [US1] Add upload validation, boundary, and independent multi-file contract tests in `ContosoDashboard.Tests/Services/DocumentUploadTests.cs`.
+- [X] T022 [P] [US1] Add clean, infected, unavailable, timed-out, and inconclusive scanner tests in `ContosoDashboard.Tests/Services/DocumentScanTests.cs`.
+- [X] T023 [P] [US1] Add transactional pending-document/outbox and stale-generation tests in `ContosoDashboard.Tests/Services/DocumentScanLifecycleTests.cs`.
 
 ### Implementation for User Story 1
 
-- [ ] T024 [US1] Implement `UploadAsync` in `ContosoDashboard/Services/DocumentService.cs`, enforcing allowlists, 25,000,000-byte limits, required title/category, associations, private staging, and independent per-file results.
-- [ ] T025 [US1] Implement atomic pending `Document` plus `DocumentScanJob` creation in `ContosoDashboard/Services/DocumentService.cs`, using the scan-job row itself as the durable outbox record.
-- [ ] T026 [US1] Implement the local worker claim/scan/promotion/rejection state machine in `ContosoDashboard/Services/LocalDocumentScanWorker.cs`, using the canonical `DocumentScanJob.Operation`, `Generation`, `QuarantineKey`, and `Sha256` fields from `data-model.md`.
-- [ ] T027 [US1] Implement replacement staging and clean promotion while preserving the current available file during pending/failure states in `ContosoDashboard/Services/DocumentService.cs`.
-- [ ] T028 [US1] Implement `GetScanStatusAsync` with uploader-only status visibility and safe terminal outcomes in `ContosoDashboard/Services/DocumentService.cs`.
-- [ ] T029 [US1] Create the upload and status UI in `ContosoDashboard/Pages/Documents.razor` with transfer progress and independent per-file queued/rejected results.
-- [ ] T030 [US1] Protect the Documents page and add its navigation link in `ContosoDashboard/Pages/Documents.razor` and `ContosoDashboard/Shared/NavMenu.razor`.
+- [X] T024 [US1] Implement `UploadAsync` in `ContosoDashboard/Services/DocumentService.cs`, enforcing allowlists, 25,000,000-byte limits, required title/category, associations, private staging, and independent per-file results.
+- [X] T025 [US1] Implement atomic pending `Document` plus `DocumentScanJob` creation in `ContosoDashboard/Services/DocumentService.cs`, using the scan-job row itself as the durable outbox record.
+- [X] T026 [US1] Implement the local worker claim/scan/promotion/rejection state machine in `ContosoDashboard/Services/LocalDocumentScanWorker.cs`, using the canonical `DocumentScanJob.Operation`, `Generation`, `QuarantineKey`, and `Sha256` fields from `data-model.md`.
+- [X] T027 [US1] Implement replacement staging and clean promotion while preserving the current available file during pending/failure states in `ContosoDashboard/Services/DocumentService.cs`.
+- [X] T028 [US1] Implement `GetScanStatusAsync` with uploader-only status visibility and safe terminal outcomes in `ContosoDashboard/Services/DocumentService.cs`.
+- [X] T029 [US1] Create the upload and status UI in `ContosoDashboard/Pages/Documents.razor` with transfer progress and independent per-file queued/rejected results.
+- [X] T030 [US1] Protect the Documents page and add its navigation link in `ContosoDashboard/Pages/Documents.razor` and `ContosoDashboard/Shared/NavMenu.razor`.
 
 **Checkpoint**: User Story 1 is complete and independently testable for safe upload, pending state, local scanning, and terminal rejection or availability.
 

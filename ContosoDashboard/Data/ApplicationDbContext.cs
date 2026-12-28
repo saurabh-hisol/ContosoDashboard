@@ -17,6 +17,11 @@ public class ApplicationDbContext : DbContext
     public DbSet<Notification> Notifications { get; set; } = null!;
     public DbSet<ProjectMember> ProjectMembers { get; set; } = null!;
     public DbSet<Announcement> Announcements { get; set; } = null!;
+    public DbSet<Document> Documents { get; set; } = null!;
+    public DbSet<DocumentTag> DocumentTags { get; set; } = null!;
+    public DbSet<DocumentShare> DocumentShares { get; set; } = null!;
+    public DbSet<DocumentActivity> DocumentActivities { get; set; } = null!;
+    public DbSet<DocumentScanJob> DocumentScanJobs { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -63,6 +68,100 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<User>()
             .HasIndex(u => u.Email)
             .IsUnique();
+
+        modelBuilder.Entity<Document>()
+            .Property(d => d.AvailabilityStatus)
+            .HasConversion<string>()
+            .HasMaxLength(30);
+        modelBuilder.Entity<Document>()
+            .Property(d => d.Category)
+            .HasMaxLength(50);
+        modelBuilder.Entity<Document>()
+            .HasOne(d => d.Uploader)
+            .WithMany()
+            .HasForeignKey(d => d.UploaderUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Document>()
+            .HasOne(d => d.Project)
+            .WithMany()
+            .HasForeignKey(d => d.ProjectId)
+            .OnDelete(DeleteBehavior.SetNull);
+        modelBuilder.Entity<Document>()
+            .HasOne(d => d.Task)
+            .WithMany()
+            .HasForeignKey(d => d.TaskId)
+            .OnDelete(DeleteBehavior.SetNull);
+        modelBuilder.Entity<Document>()
+            .HasIndex(d => new { d.UploaderUserId, d.UploadedAtUtc });
+        modelBuilder.Entity<Document>()
+            .HasIndex(d => new { d.ProjectId, d.UploadedAtUtc });
+        modelBuilder.Entity<Document>()
+            .HasIndex(d => d.TaskId);
+        modelBuilder.Entity<Document>()
+            .HasIndex(d => new { d.Category, d.UploadedAtUtc });
+        modelBuilder.Entity<Document>()
+            .HasIndex(d => d.StorageKey)
+            .IsUnique();
+
+        modelBuilder.Entity<DocumentTag>()
+            .HasOne(t => t.Document)
+            .WithMany(d => d.Tags)
+            .HasForeignKey(t => t.DocumentId)
+            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<DocumentTag>()
+            .HasIndex(t => new { t.DocumentId, t.NormalizedValue })
+            .IsUnique();
+
+        modelBuilder.Entity<DocumentShare>()
+            .HasOne(s => s.Document)
+            .WithMany(d => d.Shares)
+            .HasForeignKey(s => s.DocumentId)
+            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<DocumentShare>()
+            .HasOne(s => s.GrantedBy)
+            .WithMany()
+            .HasForeignKey(s => s.GrantedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<DocumentShare>()
+            .HasOne(s => s.RecipientUser)
+            .WithMany()
+            .HasForeignKey(s => s.RecipientUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<DocumentActivity>()
+            .HasOne(a => a.Document)
+            .WithMany(d => d.Activities)
+            .HasForeignKey(a => a.DocumentId)
+            .OnDelete(DeleteBehavior.SetNull);
+        modelBuilder.Entity<DocumentActivity>()
+            .HasOne(a => a.Actor)
+            .WithMany()
+            .HasForeignKey(a => a.ActorUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<DocumentActivity>()
+            .HasIndex(a => new { a.DocumentIdentifier, a.OccurredAtUtc });
+        modelBuilder.Entity<DocumentActivity>()
+            .HasIndex(a => new { a.ActorUserId, a.OccurredAtUtc });
+        modelBuilder.Entity<DocumentActivity>()
+            .HasIndex(a => new { a.Action, a.OccurredAtUtc });
+
+        modelBuilder.Entity<DocumentScanJob>()
+            .HasKey(j => j.DocumentScanJobId);
+        modelBuilder.Entity<DocumentScanJob>()
+            .Property(j => j.Operation)
+            .HasConversion<string>()
+            .HasMaxLength(20);
+        modelBuilder.Entity<DocumentScanJob>()
+            .Property(j => j.Status)
+            .HasConversion<string>()
+            .HasMaxLength(30);
+        modelBuilder.Entity<DocumentScanJob>()
+            .HasOne(j => j.Document)
+            .WithMany(d => d.ScanJobs)
+            .HasForeignKey(j => j.DocumentId)
+            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<DocumentScanJob>()
+            .HasIndex(j => new { j.Status, j.RequestedAtUtc });
 
         // Seed initial data
         SeedData(modelBuilder);
