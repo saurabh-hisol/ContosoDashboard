@@ -11,21 +11,22 @@
 
 - Q: What should the application do if an offline malware scanner is unavailable or cannot confirm a file is clean? → A: Require local malware screening and reject uploads if scanning is unavailable or inconclusive.
 - Q: How should a team lead's team be determined for document permissions? → A: Use department membership as the team.
+- Q: For asynchronous scanning, what does the 30-second upload target cover? → A: File transfer, private staging, and durable scan-job enqueue; scan completion is measured separately and the file stays unavailable until clean.
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Upload a document safely (Priority: P1)
 
-An employee uploads a work-related document, identifies it with a title and category, and optionally adds a description, tags, project, or task association. They receive clear progress and completion feedback and can trust that the document is screened and only available to permitted people.
+An employee uploads a work-related document, identifies it with a title and category, and optionally adds a description, tags, project, or task association. They receive transfer progress and a queued-for-scan confirmation, then a final scan result; the document is only available to permitted people after it passes screening.
 
 **Why this priority**: A safe, reliable upload is the foundation for centralizing documents and provides the primary value of the feature.
 
-**Independent Test**: Upload an allowed file with required metadata, confirm it appears to its uploader and permitted project members, and verify invalid or unsafe uploads are rejected with an explanation.
+**Independent Test**: Upload an allowed file with required metadata, confirm the uploader sees its pending scan status and permitted project members can access it only after a clean result, and verify invalid or unsafe uploads are rejected with an explanation.
 
 **Acceptance Scenarios**:
 
-1. **Given** an employee with permission to contribute to a project, **When** they upload an allowed file with a title and category and select that project, **Then** the document is recorded with its uploader, upload time, size, and file type and is available to authorized project members.
-2. **Given** a user selects multiple allowed files no larger than 25 MB each, **When** they submit the upload, **Then** they can see upload progress and a success or failure result for each file.
+1. **Given** an employee with permission to contribute to a project, **When** they upload an allowed file with a title and category and select that project, **Then** they receive confirmation within 30 seconds that it has been received for screening, it remains unavailable while scanning, and it becomes available to authorized project members only after a clean result.
+2. **Given** a user selects multiple allowed files no larger than 25 MB each, **When** they submit the upload, **Then** they can see transfer progress and a queued or rejected result for each file, followed by each file's final scan result.
 3. **Given** a selected file is unsupported, exceeds 25 MB, or is identified as malicious, **When** the user attempts to upload it, **Then** the file is rejected, is not made available, and the user is told why.
 4. **Given** the local malware scanner is unavailable or cannot establish a clean result, **When** a user attempts to upload, **Then** the document is not accepted and the user receives a clear explanation; no external scanning service is used.
 
@@ -106,7 +107,7 @@ Employees work with relevant documents from project and task views and see their
 - **FR-003**: Before accepting a document, the feature MUST verify that its type and size are allowed and screen it with a local malware scanner; it MUST reject unsupported, oversized, infected, or inconclusively screened files, including when the scanner is unavailable, and explain the outcome to the user.
 - **FR-004**: For every uploaded document, the uploader MUST provide a title and select one of these categories: Project Documents, Team Resources, Personal Files, Reports, Presentations, or Other. A description, tags, project, and task association MUST be optional.
 - **FR-005**: The feature MUST record the uploader, upload date and time, file size, and file type for each accepted document.
-- **FR-006**: The feature MUST show upload progress and a clear success or error result for each submitted file.
+- **FR-006**: The feature MUST show transfer progress and a durable queued-for-scan or rejection result for each submitted file, then show that file's final scan outcome and availability status.
 - **FR-007**: Users MUST be able to view their uploaded documents and see each document's title, category, upload date, file size, and associated project.
 - **FR-008**: Users MUST be able to sort their document list by title, upload date, category, and file size and filter it by category, project, and date range.
 - **FR-009**: Users MUST be able to search accessible documents by title, description, tags, uploader name, and associated project; results MUST contain only documents the user is permitted to access.
@@ -121,6 +122,7 @@ Employees work with relevant documents from project and task views and see their
 - **FR-018**: The feature MUST record document uploads, downloads, deletions, sharing, metadata changes, and file replacements. Administrators MUST be able to generate summaries of document types, active uploaders, and access patterns.
 - **FR-019**: Core document functionality MUST be usable in the training environment without a cloud service or internet connection.
 - **FR-020**: The feature MUST enforce current document permissions for listing, searching, previewing, downloading, editing, sharing, replacing, and deleting, regardless of how a user requests an action.
+- **FR-021**: After a file is privately staged, the feature MUST durably enqueue asynchronous malware screening and show the uploader its pending, processing, and terminal scan status. A document MUST NOT be listed, shared, previewed, or downloaded until its scan result is clean.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -134,7 +136,7 @@ Employees work with relevant documents from project and task views and see their
 
 ### Measurable Outcomes
 
-- **SC-001**: Users can complete a successful upload of a supported file up to 25 MB within 30 seconds on a typical network.
+- **SC-001**: Users receive confirmation within 30 seconds that a supported file up to 25 MB has been received for screening on a typical network; the file remains inaccessible until it passes malware screening.
 - **SC-002**: A document list containing up to 500 accessible documents is ready for user interaction within 2 seconds.
 - **SC-003**: Document searches return permitted matching results within 2 seconds.
 - **SC-004**: A preview of an accessible PDF or image is available within 3 seconds.
@@ -143,6 +145,7 @@ Employees work with relevant documents from project and task views and see their
 - **SC-007**: In timed usability testing, users locate a requested document in under 30 seconds on average.
 - **SC-008**: All unauthorized document access attempts in the defined acceptance tests are denied without disclosing document contents or metadata.
 - **SC-009**: No confirmed security incident caused by unauthorized document access is recorded during the first three months after launch.
+- **SC-010**: In acceptance tests, every submitted file receives a terminal screening outcome; no file remains accessible before a clean result, and time from upload acknowledgment to final screening outcome is measurable separately.
 
 ## Assumptions
 
